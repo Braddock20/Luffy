@@ -1,28 +1,13 @@
+
 services:
-  - type: worker
+  - type: web
     name: zefame-bomb
     runtime: python
     plan: free
     region: frankfurt
+
     buildCommand: pip install -r requirements.txt
-    startCommand: python -m zf.worker
-    healthCheckPath: /health
-    envVars:
-      - key: ZEFAME_API_KEY
-        sync: false
-      - key: ZF_CAMPAIGN
-        value: campaign.json
-      - key: ZF_DB
-        value: /tmp/zefame.db
-      - key: ZF_INTERVAL_SEC
-        value: "600"
-      - key: ZF_BUDGET_EUR
-        value: "50"
-      - key: ZF_PACE
-        value: balanced
-      - key: ZF_HOLD
-        value: "1"
-      - key: ZF_HTTP
-        value: "1"
-      - key: PORT
-        generateValue: true
+
+    startCommand: python -m zf serve --host 0.0.0.0 --port $PORT --no-engine
+
+    healthCheckPath: /api/health
