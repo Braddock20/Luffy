@@ -1,2 +1,1 @@
-# zf runs on the python standard library only - nothing to install.
-# This file exists so Render's build step has something to do.
+playwright
