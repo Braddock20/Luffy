@@ -1,0 +1,45 @@
+{
+  "name": "glass-valley-smoke",
+  "pace": "instant",
+  "budget_eur": 9,
+  "hold": false,
+  "channel": "https://www.youtube.com/@glass_valley",
+  "_readme": [
+    "SMOKE TEST: the smallest legal order of every YouTube service, to prove the",
+    "whole pipeline (order -> deliver -> refill -> top-up) before spending real money.",
+    "Total cost when every family is orderable: ~8 EUR, and ~4.35 EUR without",
+    "watch time (which needs a >= 60 min video).",
+    "Links use @latest = the newest public upload, resolved at run time from the",
+    "channel RSS feed - so this file stays valid as new episodes go up.",
+    "comments need 5 minimum per the live catalogue (the ordering page says 1,",
+    "the keyless catalogue says 5 - zf uses the stricter of the two)."
+  ],
+  "links": [
+    {
+      "url": "@latest",
+      "targets": {
+        "views": 100
+      }
+    },
+    {
+      "url": "@latest",
+      "targets": {
+        "likes": 10
+      }
+    },
+    {
+      "url": "https://www.youtube.com/@glass_valley",
+      "targets": {
+        "subs": 100
+      }
+    }
+  ],
+  "comments": [
+    {
+      "url": "@latest",
+      "quantity": 5,
+      "text": "the world building here is unreal",
+      "username": "glass_valley"
+    }
+  ]
+}
