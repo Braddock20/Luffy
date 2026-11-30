@@ -1,0 +1,43 @@
+{
+  "name": "glass-valley-launch",
+  "pace": "balanced",
+  "budget_eur": 40,
+  "hold": true,
+  "channel": "https://www.youtube.com/@glass_valley",
+
+  "_readme": [
+    "LAUNCH CAMPAIGN for @glass_valley (Glass Valley | Series).",
+    "Run it only AFTER the first episode is public: views/likes/comments need a",
+    "public video, and the subscriber service (756) is auto-cancelled by the panel",
+    "unless a video of >= 1 minute stays public on the channel for the whole",
+    "treatment window - publish the episode first, then order.",
+    "@latest:N = the N newest public uploads, resolved at run time.",
+    "Set budget_eur to the real ceiling; the plan is trimmed to fit it and the",
+    "worker keeps topping the target up without ever exceeding the ceiling."
+  ],
+
+  "links": [
+    {
+      "url": "@latest:2",
+      "targets": {
+        "views": 25000,
+        "likes": 1500
+      }
+    },
+    {
+      "url": "https://www.youtube.com/@glass_valley",
+      "targets": {
+        "subs": 300
+      }
+    }
+  ],
+
+  "comments": [
+    {
+      "url": "@latest",
+      "quantity": 20,
+      "text": "the atmosphere in this scene is unreal\nhow long did this shot take?\nthis is why I keep coming back to this channel",
+      "username": "glass_valley"
+    }
+  ]
+}
