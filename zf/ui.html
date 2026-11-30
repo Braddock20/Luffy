@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zf · free tier control panel</title>
+<style>
+  :root{
+    --bg:#0c0f14; --panel:#141922; --line:#222a36; --text:#e6edf3; --dim:#8b98a5;
+    --acc:#6ee7a8; --warn:#ffb454; --bad:#ff6b6b; --link:#79c0ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:14px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  h1{font-size:16px;margin:0;letter-spacing:.4px}
+  h1 span{color:var(--acc)}
+  .pill{font-size:12px;color:var(--dim);border:1px solid var(--line);
+    border-radius:99px;padding:2px 10px}
+  .grow{flex:1}
+  button{background:#1d2532;color:var(--text);border:1px solid var(--line);
+    border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px}
+  button:hover{border-color:#3a4757}
+  button.primary{background:var(--acc);color:#06231a;border-color:var(--acc);font-weight:600}
+  button.ghost{background:transparent}
+  input{background:#0e1219;color:var(--text);border:1px solid var(--line);
+    border-radius:6px;padding:9px 12px;font-size:14px;width:100%}
+  main{padding:18px 20px 60px;max-width:1400px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    margin-bottom:18px;overflow:hidden}
+  .card h2{margin:0;padding:12px 16px;font-size:13px;text-transform:uppercase;
+    letter-spacing:1px;color:var(--dim);border-bottom:1px solid var(--line)}
+  .card .body{padding:14px 16px}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);
+    text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:600}
+  td{padding:9px 12px;border-bottom:1px solid #1a212b;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .dim{color:var(--dim)}
+  .ok{color:var(--acc)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  .tag{font-size:11px;padding:2px 7px;border-radius:5px;border:1px solid var(--line);color:var(--dim)}
+  .tag.pin{border-color:#3b4a5c;color:var(--link)}
+  a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+  .stat{display:flex;gap:26px;flex-wrap:wrap}
+  .stat b{display:block;font-size:20px;line-height:1.2}
+  .stat span{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+  .banner{background:#2a1f14;border:1px solid #5a4426;color:var(--warn);
+    padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px}
+  .banner.err{background:#2a1417;border-color:#5a262c;color:var(--bad)}
+  .empty{padding:18px;color:var(--dim);text-align:center}
+  .mini{font-size:11px;padding:3px 8px}
+  .link-cell{max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cd{font-variant-numeric:tabular-nums;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1>zf <span>·</span> free tier control panel</h1>
+  <span class="pill mono" id="device">device …</span>
+  <span class="pill" id="engineState">engine …</span>
+  <span class="grow"></span>
+  <button class="ghost" id="btnTick">run a cycle now</button>
+  <button id="btnToggle">stop engine</button>
+</header>
+
+<main>
+  <div id="banner"></div>
+
+  <div class="card">
+    <div class="body">
+      <div class="stat" id="totals"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>add a target</h2>
+    <div class="body">
+      <div class="row">
+        <input id="linkInput" placeholder="paste a video / reel / post / tweet / channel link — e.g. https://www.youtube.com/@yourchannel or https://youtu.be/VIDEOID">
+        <button class="primary" id="btnAdd">add</button>
+      </div>
+      <p class="dim" style="margin:10px 0 0;font-size:12.5px">
+        A YouTube <b>channel</b> link auto-discovers its uploads (public RSS) and adds every video as a
+        rotating target. Video / post / reel / tweet links are added as-is. Pin a target to use only it.
+      </p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>services</h2>
+    <table>
+      <thead><tr>
+        <th>service</th><th>platform</th><th>per claim</th><th>every</th><th>kind</th>
+        <th>targets</th><th>claims</th><th>units</th><th>next window</th><th></th>
+      </tr></thead>
+      <tbody id="services"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>targets</h2>
+    <table>
+      <thead><tr>
+        <th>platform</th><th>kind</th><th>link</th><th>state</th><th>claims</th>
+        <th>units</th><th>next check</th><th></th>
+      </tr></thead>
+      <tbody id="targets"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>claim log</h2>
+    <table>
+      <thead><tr><th>when</th><th>service</th><th>result</th><th>message</th></tr></thead>
+      <tbody id="claims"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const api = (path, body) => fetch(path, {
+  method: body === undefined ? 'GET' : 'POST',
+  headers: {'Content-Type':'application/json'},
+  body: body === undefined ? undefined : JSON.stringify(body)
+}).then(r => r.json());
+
+const PLAT = {youtube:'▶', tiktok:'♪', instagram:'◉', twitter:'𝕏', facebook:'f', telegram:'✈'};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function countdown(ts){
+  if(!ts) return '-';
+  const left = Math.max(0, Math.floor(ts - Date.now()/1000));
+  if(left <= 0) return '<span class="ok">now</span>';
+  const h = Math.floor(left/3600), m = Math.floor((left%3600)/60), s = left%60;
+  const txt = h ? `${h}h ${m}m` : (m ? `${m}m ${s}s` : `${s}s`);
+  return `<span class="cd">in ${txt}</span>`;
+}
+
+let state = null;
+
+async function refresh(){
+  try{
+    state = await api('/api/state');
+  }catch(e){ return; }
+  const p = state, eng = p.engine;
+
+  $('#device').textContent = 'device ' + p.device.slice(0,8);
+  $('#engineState').innerHTML = eng.running
+    ? '<span class="ok">engine running</span>'
+    : '<span class="warn">engine stopped</span>';
+  $('#btnToggle').textContent = eng.running ? 'stop engine' : 'start engine';
+
+  let banner = '';
+  if(!eng.claimer){
+    banner = `<div class="banner err">Claimer unavailable: ${esc(eng.claimer_error)}<br>
+      The panel still checks every window, but cannot claim without Playwright + Chromium
+      (<span class="mono">pip install playwright &amp;&amp; playwright install chromium</span>).</div>`;
+  }
+  $('#banner').innerHTML = banner;
+
+  const tot = p.totals || {};
+  $('#totals').innerHTML = `
+    <div><b>${tot.targets||0}</b><span>targets</span></div>
+    <div><b>${tot.claims||0}</b><span>claims</span></div>
+    <div><b>${tot.units||0}</b><span>units delivered</span></div>
+    <div><b>${eng.stats?.checks||0}</b><span>checks</span></div>
+    <div><b>${eng.stats?.failed||0}</b><span>failed</span></div>
+    <div><b>${p.claims.length}</b><span>log entries</span></div>`;
+
+  $('#services').innerHTML = p.services.map(s => {
+    const svc = s.service;
+    const on = !s.disabled;
+    return `<tr>
+      <td>${esc(svc.label)} <span class="tag">#${svc.id}</span></td>
+      <td>${PLAT[svc.platform]||''} ${svc.platform}</td>
+      <td class="mono">${svc.quantity}</td>
+      <td class="mono">${svc.timer} <span class="tag">${esc(svc.badge)}</span></td>
+      <td class="dim">${esc(svc.kind)}</td>
+      <td>${s.targets}${s.pinned?` <span class="tag pin">${s.pinned} pinned</span>`:''}</td>
+      <td>${s.claims}</td>
+      <td>${s.delivered}</td>
+      <td>${countdown(s.next)}</td>
+      <td><button class="mini ${on?'':'primary'}" data-svc="${svc.id}">${on?'off':'on'}</button></td>
+    </tr>`;
+  }).join('');
+
+  $('#targets').innerHTML = p.targets.length ? p.targets.map(t => `
+    <tr style="opacity:${t.enabled?1:.45}">
+      <td>${PLAT[t.platform]||''} ${esc(t.platform)}</td>
+      <td class="dim">${esc(t.kind)}</td>
+      <td class="link-cell mono"><a href="${esc(t.link)}" target="_blank" rel="noopener">${esc(t.link)}</a></td>
+      <td>${t.pinned?'<span class="tag pin">pinned</span>':'<span class="dim">rotating</span>'}
+          ${t.last_status?`<span class="tag ${t.last_status==='claimed'?'ok':(t.last_status==='open'?'warn':'dim')}">${esc(t.last_status)}</span>`:''}</td>
+      <td>${t.claims||0}</td>
+      <td>${t.delivered||0}</td>
+      <td>${countdown(t.next_check_at)}</td>
+      <td>
+        <button class="mini" data-pin="${t.id}" data-v="${t.pinned?0:1}">${t.pinned?'unpin':'pin'}</button>
+        <button class="mini" data-toggle="${t.id}">${t.enabled?'disable':'enable'}</button>
+        <button class="mini" data-del="${t.id}">✕</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="8" class="empty">no targets yet — paste a link above</td></tr>';
+
+  $('#claims').innerHTML = p.claims.length ? p.claims.map(c => `
+    <tr>
+      <td class="dim mono">${esc((c.created_at||'').replace('T',' ').replace('+00:00',''))}</td>
+      <td class="mono">${c.service_key} #${c.service}</td>
+      <td class="${c.result==='ok'?'ok':'bad'}">${esc(c.result)}</td>
+      <td class="dim">${esc(c.message||'')}</td>
+    </tr>`).join('') : '<tr><td colspan="4" class="empty">nothing claimed yet</td></tr>';
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.svc){ await api(`/api/service/${b.dataset.svc}/toggle`, {}); refresh(); }
+  else if(b.dataset.pin){ await api(`/api/targets/${b.dataset.pin}/pin`, {pinned: !!+b.dataset.v}); refresh(); }
+  else if(b.dataset.toggle){ await api(`/api/targets/${b.dataset.toggle}/toggle`, {}); refresh(); }
+  else if(b.dataset.del){ await api(`/api/targets/${b.dataset.del}/delete`, {}); refresh(); }
+  else if(b.id === 'btnTick'){ b.textContent = 'checking…'; await api('/api/engine/tick', {}); b.textContent='run a cycle now'; refresh(); }
+  else if(b.id === 'btnToggle'){
+    const running = state?.engine?.running;
+    await api(running ? '/api/engine/stop' : '/api/engine/start', {});
+    refresh();
+  }
+});
+
+$('#btnAdd').addEventListener('click', async () => {
+  const link = $('#linkInput').value.trim(); if(!link) return;
+  const r = await api('/api/targets', {link});
+  if(r.error) alert(r.error); else $('#linkInput').value='';
+  refresh();
+});
+$('#linkInput').addEventListener('keydown', e => { if(e.key==='Enter') $('#btnAdd').click(); });
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
