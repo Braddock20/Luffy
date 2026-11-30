@@ -1,0 +1,32 @@
+{
+  "name": "glass-valley-free",
+  "channel": "https://www.youtube.com/@glass_valley",
+  "_readme": [
+    "Free tier of zefame.com/free-services - zero cost, one claim per window:",
+    "  100 views   every 48 h   (needs a public video)",
+    "   10 likes   every 2 h    (needs a public video)",
+    "  @all = every public video of the channel. The free windows are per",
+    "  target, so each video carries its own 48 h / 2 h window.",
+    "  100 subs    every 24 h   (works on the channel link)",
+    "",
+    "The panel counts the window as consumed even if the order is refused, so",
+    "zf free never claims without a valid Turnstile token and never re-claims",
+    "inside a window. Run `zf free status` to see when the next window opens,",
+    "`zf free watch` to claim them automatically as they open.",
+    "",
+    "The claimer opens a real browser (Turnstile + a 60 s countdown on the page)",
+    "so it needs ~400 MB of RAM - run it on a laptop or a paid instance, not on",
+    "a 512 MB Render free-tier worker."
+  ],
+  "free": {
+    "subs": {
+      "link": "https://www.youtube.com/@glass_valley"
+    },
+    "likes": {
+      "link": "@all"
+    },
+    "views": {
+      "link": "@all"
+    }
+  }
+}
